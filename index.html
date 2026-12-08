@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111c19">
+  <title>Outreach Grounds · NRSC Campus Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <div id="viewport" aria-label="Third-person 3D campus"></div>
+  <div class="interface">
+    <header class="top">
+      <div class="identity">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M4 26 14 9l7 12 5-8 7 13M8 27h24M19 7h5m-2.5-2.5v5"/></svg></span>
+        <div><span class="identity-line">NRSC · JEEDIMETLA</span><h1>Outreach Grounds</h1></div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="photo" class="photo-button" title="Selfie mode (F)"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.3"/></svg><span>Selfie</span><kbd>F</kbd></button>
+        <button type="button" id="settings-button" class="icon-button" aria-label="Toggle conditions" title="Conditions"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></button>
+      </div>
+    </header>
+    <aside id="conditions" class="panel conditions" aria-label="Simulation settings">
+      <div class="panel-heading"><div><span class="eyebrow">FIELD CONDITIONS</span><h2 id="condition-title">Afternoon</h2></div><span id="clock">14:20</span></div>
+      <div class="rule"></div>
+      <fieldset><legend>Time of day</legend><div class="segments" id="times">
+        <button type="button" data-time="dawn" aria-pressed="false">Dawn</button>
+        <button type="button" data-time="afternoon" aria-pressed="true">Afternoon</button>
+        <button type="button" data-time="dusk" aria-pressed="false">Dusk</button>
+        <button type="button" data-time="night" aria-pressed="false">Night</button>
+        <button type="button" data-time="cosmic" aria-pressed="false">Cosmic</button>
+      </div></fieldset>
+      <fieldset><legend>Weather</legend><div class="segments" id="weather">
+        <button type="button" data-weather="clear" aria-pressed="true">Clear</button>
+        <button type="button" data-weather="fog" aria-pressed="false">Foggy</button>
+        <button type="button" data-weather="overcast" aria-pressed="false">Overcast</button>
+        <button type="button" data-weather="rain" aria-pressed="false">Rain</button>
+      </div></fieldset>
+      <label class="quality">Graphics<select id="quality"><option value="performance">Performance</option><option value="balanced" selected>Balanced</option><option value="high">High</option></select></label>
+    </aside>
+    <section id="location" class="panel location" aria-label="Campus map">
+      <div class="map-title"><div><span class="eyebrow">EXPLORING</span><h2 id="zone">Exhibit gardens</h2></div><span class="north" aria-label="North at top">↑ N</span></div>
+      <div class="minimap" id="minimap">
+        <img src="assets/site-plan.webp" alt="Plan of the NRSC campus">
+        <span class="map-pin" id="pin" aria-hidden="true"></span>
+      </div>
+      <button class="return" id="return" type="button" title="Return to starting point (R)">↺&nbsp; Return to start</button>
+    </section>
+    <div class="controls" id="controls" aria-label="Controls">
+      <span><kbd>W A S D</kbd> <kbd>↑ ↓ ← →</kbd> Move</span>
+      <span><kbd>Shift</kbd> Jog</span><span><kbd>Space</kbd> Jump</span><span><kbd>Mouse</kbd> Look</span>
+    </div>
+    <div class="reticle" aria-hidden="true"></div>
+    <div class="view-prompt" id="look-prompt" hidden>Click the scene to look around</div>
+    <div class="photo-guides" id="photo-guides" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="photo-controls panel" id="photo-controls" hidden>
+      <span>Drag to frame · Scroll to zoom</span>
+      <button type="button" id="pose-view" aria-pressed="false" title="See the handset grip from outside">Pose view</button>
+      <button type="button" id="capture"><span class="shutter"></span>Capture <kbd>C</kbd></button>
+      <button type="button" id="exit-photo">Done <kbd>F</kbd></button>
+    </div>
+    <p class="toast panel" id="status" role="status" hidden></p>
+    <div id="flash" aria-hidden="true"></div>
+  </div>
+  <section class="loading" id="loading">
+    <div><div class="load-mark" aria-hidden="true">◇</div><h2>Outreach Grounds</h2><p id="load-text">Preparing the campus…</p><progress id="progress" max="100" value="6" aria-label="Loading progress"></progress><button id="enter" type="button" hidden>Explore campus <span>→</span></button></div>
+  </section>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
