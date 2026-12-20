@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { asset } from './assets.mjs';
 import { test } from 'node:test';
-import { Navigation, SPAWN } from '../src/navigation.js';
-import { Player, SPEED } from '../src/player.js';
+import { Navigation, SPAWN } from '../site/src/navigation.js';
+import { Player, SPEED } from '../site/src/player.js';
 
-const file = readFileSync(new URL('../assets/navigation.bin', import.meta.url));
-const nav = new Navigation(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+const nav = new Navigation(asset('navigation.bin'));
 const move = (x = 0, z = 0, jog = false, jump = false) => ({ x, z, jog, jump });
 const dt = .01;
 

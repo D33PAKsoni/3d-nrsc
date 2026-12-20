@@ -1,10 +1,11 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
+import { createGzip } from 'node:zlib';
 import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep, extname } from 'node:path';
 
-const root = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '');
+const root = fileURLToPath(new URL('../site/', import.meta.url)).replace(/[\\/]$/, '');
 const port = Number(process.env.NRSC_PORT || 8080);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -24,18 +25,34 @@ const server = createServer(async (request, response) => {
       response.writeHead(403).end();
       return;
     }
-    const { size, mode } = await stat(file);
+    const { size, mode, mtimeMs } = await stat(file);
     if ((mode & 0o170000) !== 0o100000) {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, {
-      'Content-Type': types[extname(file)] || 'application/octet-stream',
-      'Content-Length': size, 'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'no-cache'
-    });
-    if (request.method === 'HEAD') response.end();
-    else createReadStream(file).on('error', () => response.destroy()).pipe(response);
+    const ext=extname(file);
+    const text=['.js','.css','.html','.json'].includes(ext);
+    const gzip=text && /\bgzip\b/.test(request.headers['accept-encoding']||'');
+    const immutable=/[.][a-f0-9]{16}[.](bin|webp)$/.test(file);
+    const etag='W/"'+size+'-'+Math.trunc(mtimeMs)+'"';
+    const headers={
+      'Content-Type':types[ext]||'application/octet-stream',
+      'X-Content-Type-Options':'nosniff',
+      'Cache-Control':immutable?'public, max-age=31536000, immutable':'no-cache',
+      'ETag':etag
+    };
+    if(text) headers.Vary='Accept-Encoding';
+    if(request.headers['if-none-match']===etag) {
+      response.writeHead(304,headers).end();
+      return;
+    }
+    if(gzip) headers['Content-Encoding']='gzip';
+    else headers['Content-Length']=size;
+    response.writeHead(200,headers);
+    if(request.method==='HEAD') return response.end();
+    const stream=createReadStream(file).on('error',()=>response.destroy());
+    if(gzip) stream.pipe(createGzip({level:5})).on('error',()=>response.destroy()).pipe(response);
+    else stream.pipe(response);
   } catch (error) {
     response.writeHead(error instanceof URIError ? 400 : 404).end();
   }

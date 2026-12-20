@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111c19">
+  <title>Outreach Grounds · NRSC Campus Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script type="module" src="src/early.js"></script>
+  <link rel="modulepreload" href="vendor/three.module.js">
+  <link rel="modulepreload" href="vendor/loaders/GLTFLoader.js">
+</head>
+<body class="intro">
+  <div id="viewport" aria-label="Third-person 3D campus"></div>
+  <div class="interface">
+    <header class="top">
+      <div class="identity">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20C15 13 22 6 30 6c0 8-7 15-14 18zM12 20H6l4-6 7-1m-1 11v6l6-4 1-7M9 24l-3 5 6-3"/><circle cx="23.5" cy="12.7" r="2.4"/></svg></span>
+        <div><span class="identity-line">NRSC · JEEDIMETLA</span><h1>Outreach Grounds</h1></div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="photo" class="photo-button" title="Selfie mode (F)"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.3"/></svg><span>Selfie</span><kbd>F</kbd></button>
+        <button type="button" id="settings-button" class="icon-button" aria-label="Environment and graphics" title="Environment and graphics (Tab)"><span id="quick-time">Afternoon</span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></button>
+      </div>
+    </header>
+    <aside id="conditions" hidden class="panel conditions" aria-label="Simulation settings">
+      <div class="panel-heading"><div><span class="eyebrow">ENVIRONMENT</span><h2 id="condition-title">Afternoon</h2></div><span id="clock">14:20</span></div>
+      <div class="rule"></div>
+      <fieldset><legend>Lighting</legend><div class="segments" id="times">
+        <button type="button" data-time="dawn" aria-pressed="false">Dawn</button>
+        <button type="button" data-time="afternoon" aria-pressed="true">Afternoon</button>
+        <button type="button" data-time="dusk" aria-pressed="false">Dusk</button>
+        <button type="button" data-time="night" aria-pressed="false">Night</button>
+        <button type="button" data-time="cosmic" aria-pressed="false">Cosmic</button>
+        <button type="button" data-time="gta" aria-pressed="false">Neon Mode</button>
+      </div></fieldset>
+      <fieldset><legend>Weather</legend><div class="segments" id="weather">
+        <button type="button" data-weather="clear" aria-pressed="true">Clear</button>
+        <button type="button" data-weather="fog" aria-pressed="false">Foggy</button>
+        <button type="button" data-weather="overcast" aria-pressed="false">Overcast</button>
+        <button type="button" data-weather="rain" aria-pressed="false">Rain</button>
+      </div></fieldset>
+      <label class="quality">Graphics<select id="quality"><option value="performance">Performance</option><option value="balanced" selected>Balanced</option><option value="high">High</option></select></label>
+      <label class="quality sound">Sound effects <input id="sound" type="checkbox" checked aria-label="Sound effects"></label>
+      <details id="help">
+        <summary>Controls &amp; cheats</summary>
+        <div><kbd>54321</kbd> Stand still beside a rocket to launch it.</div>
+        <div><kbd>nodronezone</kbd> Fly or land in the open.</div>
+        <div><kbd>Space</kbd> Rise &nbsp; <kbd>Q</kbd> Descend &nbsp; <kbd>Shift</kbd> Boost</div>
+        <div><kbd>E</kbd> Drive the electric buggy near the gardens.</div>
+        <div>Hold <kbd>Q</kbd> to land, including on a flat roof.</div>
+        <div><kbd>G</kbd> Neon mode &nbsp; <kbd>H</kbd> Hide HUD</div>
+        <div><kbd>Esc</kbd> Release mouse &nbsp; <kbd>R</kbd> Reset</div>
+      </details>
+    </aside>
+    <section id="location" class="panel location" aria-label="Campus map">
+      <div class="map-title"><div><span class="eyebrow">EXPLORING</span><h2 id="zone">Exhibit gardens</h2></div><span class="north" aria-label="North at top">↑ N</span></div>
+      <div class="minimap" id="minimap">
+        <img src="site-plan.webp" alt="Plan of the NRSC campus">
+        <span class="map-pin" id="pin" aria-hidden="true"></span>
+      </div>
+      <button class="return" id="return" type="button" title="Return to starting point (R)">↺ &nbsp;Return to start &nbsp;<kbd>R</kbd></button><span class="legend">Rocket</span>
+    </section>
+    <div class="controls" id="controls" aria-label="Controls">
+      <span class="foot"><kbd>W A S D</kbd> Move</span>
+      <span class="land"><kbd>Shift</kbd> Run</span><span class="land"><kbd>Space</kbd> Jump</span>
+      <span class="sky"><kbd>Shift</kbd> Boost</span><span class="sky"><kbd>Space</kbd> Rise</span><span class="sky"><kbd>Q</kbd> Descend</span>
+      <span class="drive"><kbd>Shift</kbd> Boost</span><span class="drive"><kbd>W S</kbd> Drive</span><span class="drive"><kbd>A D</kbd> Steer</span><span class="drive"><kbd>E</kbd> Exit</span>
+      <span><kbd>Tab</kbd> Settings</span>
+    </div>
+    <div id="action-info" hidden></div>
+    <div class="reticle" aria-hidden="true"></div>
+    <div class="view-prompt" id="look-prompt" hidden>Click the scene to look around</div>
+    <div class="photo-guides" id="photo-guides" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="photo-controls panel" id="photo-controls" hidden>
+      <span>Drag to frame · Scroll to zoom</span>
+      <button type="button" id="pose-view" aria-pressed="false" title="See the handset grip from outside">Pose view</button>
+      <button type="button" id="capture"><span class="shutter"></span>Capture <kbd>C</kbd></button>
+      <button type="button" id="exit-photo">Done <kbd>F</kbd></button>
+    </div>
+    <p class="toast panel" id="status" role="status" hidden></p>
+    <div id="flash" aria-hidden="true"></div>
+  </div>
+  <section class="loading" id="loading">
+    <svg class="orbit" viewBox="-320 -320 640 640" aria-hidden="true" fill="none" stroke="currentColor">
+      <defs>
+        <radialGradient id="planet" cx="68%" cy="20%" r="77%">
+          <stop stop-color="#80bad5" stop-opacity=".28"/><stop offset="1" stop-color="#14293d" stop-opacity=".2"/>
+        </radialGradient>
+        <pattern id="cells" width="12" height="10" patternUnits="userSpaceOnUse">
+          <rect x=".5" y=".5" width="11" height="9" fill="#234d70" stroke="#72abbf" stroke-width=".45"/>
+        </pattern>
+      </defs>
+      <g opacity=".25"><circle r="266" stroke-dasharray="1 6"/><circle r="235"/>
+        <path d="M-282 0H282M0-282V282" stroke-dasharray="3 10"/>
+        <circle cx="235" r="4" fill="currentColor"/><circle cy="-235" r="4" fill="currentColor"/>
+      </g>
+      <g transform="rotate(19)" stroke-opacity=".33" stroke-width=".95">
+        <circle r="162" fill="url(#planet)"/><ellipse rx="128" ry="162"/><ellipse rx="66" ry="162"/>
+        <path d="M0-162V162M-162 0H162M-152-56H152M-152 56H152M-117-112H117M-117 112H117"/>
+      </g>
+      <g transform="rotate(-31)">
+        <ellipse rx="304" ry="84" stroke-dasharray="3 6" opacity=".65"/>
+        <path d="M-304 0A304 84 0 0 0 304 0" stroke="#ffa563" stroke-width="1.8"/>
+        <circle cx="-304" r="4" fill="#ffac6d" stroke="none"/>
+      </g>
+      <g transform="translate(188 -180) rotate(24)" stroke="#b3dde6">
+        <path d="M-90 0H90" stroke-width="4"/>
+        <path d="M-93-15H-21V15H-93ZM21-15H93V15H21Z" fill="url(#cells)"/>
+        <rect x="-14" y="-22" width="28" height="44" rx="3" fill="#cd7c45"/>
+        <rect x="-8" y="-27" width="16" height="6" fill="#75b2cf"/>
+        <path d="M-17 23Q0 5 17 23Z" fill="#d6e8ed"/><path d="M-15 24L0 39L15 24M0 23V39"/>
+      </g>
+    </svg>
+    <div class="welcome">
+      <div class="intro-name"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20C15 13 22 6 30 6c0 8-7 15-14 18zM12 20H6l4-6 7-1m-1 11v6l6-4 1-7M9 24l-3 5 6-3"/><circle cx="23.5" cy="12.7" r="2.4"/></svg></span>NRSC &nbsp; / &nbsp; JEEDIMETLA</div>
+      <h2>Outreach<br>Grounds</h2><p id="load-text" role="status">Starting the 3D engine…</p>
+      <div id="loadbar"><progress id="progress" max="100" value="2" aria-label="Loading progress"></progress><span id="meter">2%</span></div>
+      <button id="retry" hidden type="button">Try again</button><div class="start-actions"><button id="enter" type="button" hidden>Explore campus <span>→</span></button><button id="enter-neon" type="button" hidden><i></i> Neon mode</button></div>
+      <div class="intro-help">Move with WASD &nbsp; · &nbsp; Look with the mouse &nbsp; · &nbsp; Tab for controls</div></div>
+  </section>
+  <script type="module">
+    import('./src/main.js').catch(error=>{
+      document.getElementById('load-text').textContent='The game scripts could not load. Check your connection and try again.';
+      document.getElementById('loadbar').hidden=true;
+      const retry=document.getElementById('retry');
+      retry.hidden=false;
+      retry.onclick=()=>location.reload();
+      console.error(error);
+    });
+  </script>
+</body>
+</html>
